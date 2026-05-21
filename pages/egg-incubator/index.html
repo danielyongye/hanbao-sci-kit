@@ -1,0 +1,2726 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>孵蛋互动模拟器 · 小学科学</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --teal: #5eead4;
+      --teal-light: #ccfbf1;
+      --sky: #7dd3fc;
+      --amber: #fbbf24;
+      --warm: #fcd34d;
+      --bg: #0c1929;
+      --card: rgba(22, 48, 88, 0.88);
+      --text: #f1f5f9;
+      --muted: #b4c5dc;
+      --border: rgba(125, 211, 252, 0.35);
+      --border-bright: rgba(94, 234, 212, 0.65);
+      --radius: 14px;
+      --header-h: 58px;
+      --success: #34d399;
+      --warn: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, "PingFang SC", "Microsoft YaHei", sans-serif;
+      color: var(--text);
+      background: var(--bg);
+      line-height: 1.5;
+    }
+
+    .site-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 80% 50% at 50% 0%, rgba(251, 191, 36, 0.12), transparent 55%),
+        radial-gradient(ellipse 60% 40% at 20% 80%, rgba(45, 212, 191, 0.15), transparent 50%),
+        linear-gradient(175deg, #0f2847 0%, #143556 65%, #0c2340 100%);
+    }
+
+    .content-wrap {
+      position: relative;
+      z-index: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      height: var(--header-h);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 20px;
+      background: rgba(18, 45, 82, 0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: inherit;
+    }
+
+    .brand-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #f59e0b, #fbbf24);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.4);
+    }
+
+    .brand-text {
+      font-size: 16px;
+      font-weight: 700;
+      background: linear-gradient(135deg, #fff7ed, var(--warm));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+    }
+
+    .brand-sub { display: block; font-size: 11px; color: #94b8d8; font-weight: 500; }
+
+    .header-actions { display: flex; gap: 8px; align-items: center; }
+
+    .btn {
+      padding: 8px 14px;
+      font-size: 13px;
+      font-weight: 600;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: rgba(28, 58, 102, 0.9);
+      color: var(--text);
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover { border-color: var(--border-bright); background: rgba(36, 72, 120, 0.95); }
+
+    .btn--primary {
+      background: linear-gradient(135deg, #059669, #14b8a6);
+      border-color: rgba(94, 234, 212, 0.5);
+      color: #ecfdf5;
+    }
+
+    .btn--primary:hover { box-shadow: 0 0 20px rgba(45, 212, 191, 0.35); }
+
+    .btn--primary:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      box-shadow: none;
+    }
+
+    .btn--ghost { background: transparent; }
+
+    /* 孵化阶段条 */
+    .stage-bar {
+      padding: 12px 20px;
+      background: rgba(20, 48, 88, 0.75);
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .stage-info h2 {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .stage-day {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--warm);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    .stage-day span { color: var(--text); font-size: 14px; font-weight: 500; }
+
+    .progress-wrap {
+      flex: 1;
+      min-width: 160px;
+      max-width: 400px;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    .progress-track {
+      height: 8px;
+      border-radius: 4px;
+      background: rgba(56, 189, 248, 0.15);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 4px;
+      background: linear-gradient(90deg, #f59e0b, #fbbf24, #34d399);
+      transition: width 0.4s ease;
+    }
+
+    /* 三栏主区 */
+    .sim-layout {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 300px 1fr 280px;
+      gap: 16px;
+      padding: 16px 20px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+      align-items: start;
+    }
+
+    .panel--left {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .left-divider {
+      margin: 14px 0 10px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .panel--left .left-divider h3 {
+      margin: 0 0 8px;
+    }
+
+    .panel--left .component-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .panel--left .drop-zone {
+      min-height: 52px;
+      padding: 10px;
+    }
+
+    /* 中间栏：左 100 枚蛋 + 右单蛋观察（两块独立卡片） */
+    .panel--center {
+      min-width: 0;
+      padding: 0;
+      background: transparent;
+      border: none;
+      backdrop-filter: none;
+    }
+
+    .center-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(200px, 280px);
+      gap: 16px;
+      align-items: stretch;
+      min-height: 0;
+    }
+
+    .center-card {
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+      backdrop-filter: blur(12px);
+      min-width: 0;
+    }
+
+    .panel--center .egg-tray-panel {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 38px 42px 34px;
+      min-height: 0;
+      overflow: visible;
+    }
+
+    .panel--center .egg-grid-wrap {
+      position: relative;
+      z-index: 2;
+      overflow: visible;
+      max-height: none;
+      padding: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: transparent;
+      border-radius: 0;
+    }
+
+    .panel--center .egg-grid {
+      grid-template-columns: repeat(10, 22px);
+      gap: 2px;
+      width: fit-content;
+      max-width: none;
+      margin: 0;
+    }
+
+    .panel--center .mini-egg {
+      width: 22px;
+      height: 28px;
+      max-width: none;
+      margin: 0;
+      border-radius: 4px;
+    }
+
+    .panel--center .embryo-panel {
+      margin: 0;
+      padding: 14px 12px;
+      border: none;
+      border-top: none;
+      border-left: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      min-height: 0;
+      text-align: center;
+    }
+
+    .panel--center .embryo-panel h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal-light);
+    }
+
+    .panel--center .embryo-img-wrap {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .center-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* 单蛋发育：重点展示 */
+    .embryo-hero {
+      text-align: center;
+      padding: 12px 14px 14px;
+      border-radius: var(--radius);
+      background: linear-gradient(180deg, rgba(20, 48, 88, 0.9) 0%, rgba(12, 32, 60, 0.95) 100%);
+      border: 2px solid rgba(251, 191, 36, 0.45);
+      box-shadow: 0 0 32px rgba(251, 191, 36, 0.12);
+    }
+
+    .embryo-hero h3 {
+      margin: 0 0 10px;
+      font-size: 16px;
+      font-weight: 800;
+      color: #fde68a;
+    }
+
+    .embryo-hero .embryo-img-wrap {
+      max-width: 200px;
+      margin: 0 auto;
+    }
+
+    .embryo-hero .embryo-desc {
+      margin-top: 10px;
+      font-size: 15px;
+    }
+
+    /* 100 枚蛋 + 组件动画容器 */
+    .egg-tray-panel {
+      position: relative;
+      border: 2px solid rgba(125, 211, 252, 0.4);
+      border-radius: var(--radius);
+      background: rgba(15, 35, 60, 0.75);
+      overflow: visible;
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      transition: background 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .egg-tray-panel.has-heat {
+      box-shadow: inset 0 0 30px rgba(251, 146, 60, 0.12);
+    }
+
+    .egg-tray-panel.is-running {
+      background: rgba(30, 55, 45, 0.82);
+      box-shadow: inset 0 0 36px rgba(251, 191, 36, 0.1), 0 0 20px rgba(45, 212, 191, 0.1);
+    }
+
+    .egg-tray-panel .egg-tray-head {
+      position: relative;
+      z-index: 3;
+      padding: 8px 12px 4px;
+    }
+
+    .egg-tray-panel .egg-tray-head h4 {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--teal-light);
+    }
+
+    .egg-tray-day {
+      display: block;
+      margin-top: 2px;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .egg-tray-body {
+      position: relative;
+      z-index: 2;
+      padding: 0 8px 8px;
+    }
+
+    .egg-tray-panel .egg-grid-wrap {
+      padding: 4px 6px 6px;
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 8px;
+    }
+
+    .egg-tray-panel .egg-grid {
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+      backdrop-filter: blur(12px);
+    }
+
+    .panel h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal-light);
+    }
+
+    .panel-hint {
+      margin: 0 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .panel-hint--pause {
+      margin-top: -6px;
+      color: var(--warn);
+    }
+
+    /* 组件库 */
+    .component-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .component-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      background: rgba(20, 48, 88, 0.6);
+      cursor: grab;
+      user-select: none;
+      transition: border-color 0.15s, transform 0.12s;
+    }
+
+    .component-item:hover {
+      border-color: var(--border-bright);
+      transform: translateX(2px);
+    }
+
+    .component-item.is-installed {
+      opacity: 0.45;
+      cursor: default;
+      border-style: solid;
+    }
+
+    .component-item:active { cursor: grabbing; }
+
+    .comp-icon {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      flex-shrink: 0;
+    }
+
+    .comp-icon--heat { background: rgba(251, 146, 60, 0.25); }
+    .comp-icon--fan { background: rgba(56, 189, 248, 0.25); }
+    .comp-icon--turn { background: rgba(167, 139, 250, 0.25); }
+    .comp-icon--temp { background: rgba(248, 113, 113, 0.25); }
+    .comp-icon--humid { background: rgba(52, 211, 153, 0.25); }
+    .comp-icon--water { background: rgba(56, 189, 248, 0.3); }
+
+    .comp-name { font-size: 13px; font-weight: 600; }
+
+    .selected-list {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .selected-list ul {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      font-size: 12px;
+    }
+
+    .selected-list li {
+      padding: 4px 0;
+      color: var(--muted);
+    }
+
+    .selected-list li.has-item { color: var(--teal); }
+
+    .selected-empty { font-size: 12px; color: var(--muted); font-style: italic; }
+
+    /* 孵蛋器组装区 */
+    .incubator-zone {
+      display: flex;
+      flex-direction: column;
+      min-height: 420px;
+    }
+
+    .drop-zone {
+      flex: 1;
+      min-height: 280px;
+      border: 2px dashed rgba(125, 211, 252, 0.4);
+      border-radius: 12px;
+      background: rgba(14, 36, 68, 0.5);
+      display: flex;
+      flex-wrap: wrap;
+      align-content: flex-start;
+      gap: 10px;
+      padding: 16px;
+      position: relative;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .drop-zone.is-dragover {
+      border-color: var(--teal);
+      background: rgba(45, 212, 191, 0.08);
+    }
+
+    .drop-placeholder {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 13px;
+      color: var(--muted);
+      pointer-events: none;
+      padding: 20px;
+    }
+
+    .drop-zone.has-items .drop-placeholder { display: none; }
+
+    .installed-chip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 12px;
+      background: rgba(45, 212, 191, 0.15);
+      border: 1px solid rgba(94, 234, 212, 0.4);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .installed-chip button {
+      background: none;
+      border: none;
+      color: var(--muted);
+      cursor: pointer;
+      padding: 0 2px;
+      font-size: 14px;
+      line-height: 1;
+    }
+
+    .installed-chip button:hover { color: var(--danger); }
+
+    /* 动画部件定位于 100 枚蛋容器 */
+    .egg-tray-panel .inc-part--heat {
+      top: 4px;
+      left: 50%;
+    }
+
+    .egg-tray-panel .inc-part--fan {
+      left: 4px;
+      top: 50%;
+      margin-top: -28px;
+    }
+
+    .egg-tray-panel .inc-part--thermo {
+      right: 4px;
+      top: 28%;
+      margin-top: -36px;
+    }
+
+    .egg-tray-panel .inc-part--hygro {
+      right: 4px;
+      top: 58%;
+      margin-top: -36px;
+    }
+
+    .egg-tray-panel .inc-part--water {
+      bottom: 8px;
+      left: 12px;
+    }
+
+    .egg-tray-panel .inc-part--turner {
+      bottom: 6px;
+      left: 50%;
+    }
+
+    .egg-tray-panel .mascot--heat,
+    .egg-tray-panel .mascot--fan,
+    .egg-tray-panel .mascot--turner,
+    .egg-tray-panel .mascot--water {
+      transform: scale(0.88);
+      transform-origin: center center;
+    }
+
+    .egg-tray-panel .mascot--gauge .mascot-body {
+      min-height: 60px;
+      transform: scale(0.9);
+      transform-origin: top center;
+    }
+
+    .egg-tray-panel .incubator-status {
+      bottom: 6px;
+      left: auto;
+      right: 28px;
+      font-size: 10px;
+      z-index: 5;
+    }
+
+    .egg-tray-panel .incubator-led {
+      bottom: 6px;
+      right: 10px;
+      z-index: 5;
+    }
+
+    /* 组件图层：默认隐藏，安装后显示 */
+    .inc-part {
+      position: absolute;
+      opacity: 0;
+      transform: scale(0.85);
+      pointer-events: none;
+      transition: opacity 0.35s ease, transform 0.35s ease;
+    }
+
+    .inc-part.is-active:not(.inc-part--heat):not(.inc-part--turner) {
+      opacity: 1;
+      pointer-events: auto;
+      animation: mascot-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+    }
+
+    .inc-part--heat.is-active,
+    .inc-part--turner.is-active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @keyframes mascot-pop {
+      0% { transform: scale(0.5); opacity: 0; }
+      70% { transform: scale(1.12); }
+      100% { transform: scale(1); opacity: 1; }
+    }
+
+    /* 拟人化小角色通用 */
+    .mascot {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mascot-face {
+      position: relative;
+      z-index: 2;
+    }
+
+    .mascot-eye {
+      position: absolute;
+      width: 6px;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 50%;
+      top: 8px;
+      animation: eye-blink 3s ease-in-out infinite;
+    }
+
+    .mascot-eye--l { left: 10px; }
+    .mascot-eye--r { right: 10px; }
+
+    .mascot-eye::after {
+      content: "";
+      position: absolute;
+      width: 2px;
+      height: 2px;
+      background: #fff;
+      border-radius: 50%;
+      top: 1px;
+      left: 2px;
+    }
+
+    .mascot-mouth {
+      position: absolute;
+      left: 50%;
+      bottom: 6px;
+      transform: translateX(-50%);
+      width: 14px;
+      height: 8px;
+      border: 2px solid #1e293b;
+      border-top: none;
+      border-radius: 0 0 12px 12px;
+    }
+
+    .mascot-say {
+      position: absolute;
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%) scale(0);
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #0f172a;
+      background: #fff;
+      border-radius: 10px;
+      white-space: nowrap;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+      opacity: 0;
+      transition: transform 0.25s ease, opacity 0.25s ease;
+    }
+
+    .mascot-say::after {
+      content: "";
+      position: absolute;
+      bottom: -5px;
+      left: 50%;
+      margin-left: -5px;
+      border: 5px solid transparent;
+      border-top-color: #fff;
+    }
+
+    .inc-part.is-active .mascot-say {
+      opacity: 1;
+      transform: translateX(-50%) scale(1);
+      animation: say-bounce 1.2s ease-in-out infinite;
+    }
+
+    @keyframes say-bounce {
+      0%, 100% { transform: translateX(-50%) scale(1) translateY(0); }
+      50% { transform: translateX(-50%) scale(1.05) translateY(-3px); }
+    }
+
+    @keyframes eye-blink {
+      0%, 92%, 100% { transform: scaleY(1); }
+      96% { transform: scaleY(0.1); }
+    }
+
+    @keyframes mascot-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+
+    @keyframes mascot-wiggle {
+      0%, 100% { transform: rotate(-8deg); }
+      50% { transform: rotate(8deg); }
+    }
+
+    /* 加热小太阳 */
+    .inc-part--heat {
+      top: -28px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      z-index: 8;
+    }
+
+    .inc-part--heat.is-active {
+      animation: heat-pop-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) forwards,
+        heat-mascot-idle 0.7s ease-in-out 0.55s infinite;
+    }
+
+    @keyframes heat-pop-in {
+      0% { transform: translateX(-50%) scale(0); opacity: 0; }
+      70% { transform: translateX(-50%) scale(1.15); opacity: 1; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    @keyframes heat-mascot-idle {
+      0%, 100% { transform: translateX(-50%) translateY(0) scale(1); }
+      50% { transform: translateX(-50%) translateY(-12px) scale(1.06); }
+    }
+
+    .mascot--heat .mascot-body {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #fef08a, #f59e0b 50%, #ea580c);
+      border: 3px solid #fcd34d;
+      position: relative;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.6);
+    }
+
+    .mascot--heat .mascot-face {
+      width: 52px;
+      height: 52px;
+    }
+
+    .inc-part--heat.is-active .mascot-body {
+      animation: bulb-glow 0.6s ease-in-out infinite alternate;
+    }
+
+    .heat-rays {
+      position: absolute;
+      inset: -16px;
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .heat-rays span {
+      position: absolute;
+      width: 4px;
+      height: 14px;
+      background: #fbbf24;
+      border-radius: 2px;
+      left: 50%;
+      top: 50%;
+      margin: -7px -2px;
+      transform-origin: center 36px;
+    }
+
+    .inc-part--heat.is-active .heat-rays {
+      opacity: 1;
+      animation: rays-spin 4s linear infinite;
+    }
+
+    .heat-rays span:nth-child(1) { transform: rotate(0deg) translateY(-28px); }
+    .heat-rays span:nth-child(2) { transform: rotate(45deg) translateY(-28px); }
+    .heat-rays span:nth-child(3) { transform: rotate(90deg) translateY(-28px); }
+    .heat-rays span:nth-child(4) { transform: rotate(135deg) translateY(-28px); }
+    .heat-rays span:nth-child(5) { transform: rotate(180deg) translateY(-28px); }
+    .heat-rays span:nth-child(6) { transform: rotate(225deg) translateY(-28px); }
+    .heat-rays span:nth-child(7) { transform: rotate(270deg) translateY(-28px); }
+    .heat-rays span:nth-child(8) { transform: rotate(315deg) translateY(-28px); }
+
+    @keyframes rays-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .heat-glow {
+      position: absolute;
+      top: 36px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 220px;
+      height: 120px;
+      background: radial-gradient(ellipse at center top, rgba(251, 191, 36, 0.45), transparent 68%);
+      pointer-events: none;
+      opacity: 0;
+    }
+
+    .inc-part--heat.is-active .heat-glow {
+      opacity: 1;
+      animation: heat-pulse 1.2s ease-in-out infinite;
+    }
+
+    @keyframes bulb-glow {
+      from { box-shadow: 0 0 12px #fbbf24, 0 0 28px rgba(251, 191, 36, 0.6); filter: brightness(1); }
+      to { box-shadow: 0 0 24px #fde047, 0 0 48px rgba(251, 191, 36, 0.9); filter: brightness(1.15); }
+    }
+
+    @keyframes heat-pulse {
+      0%, 100% { opacity: 0.55; transform: translateX(-50%) scale(0.95); }
+      50% { opacity: 1; transform: translateX(-50%) scale(1.05); }
+    }
+
+    /* 风扇小旋风 */
+    .inc-part--fan {
+      left: -36px;
+      top: 100px;
+      z-index: 7;
+    }
+
+    .inc-part--fan.is-active {
+      animation: fan-mascot-wiggle 0.45s ease-in-out 0.45s infinite;
+    }
+
+    @keyframes fan-mascot-wiggle {
+      0%, 100% { transform: rotate(-10deg) scale(1); }
+      50% { transform: rotate(10deg) scale(1.05); }
+    }
+
+    .mascot--fan .mascot-body {
+      width: 56px;
+      height: 56px;
+      border-radius: 50%;
+      background: linear-gradient(145deg, #7dd3fc, #0ea5e9);
+      border: 3px solid #bae6fd;
+      position: relative;
+    }
+
+    .mascot--fan .mascot-face {
+      width: 56px;
+      height: 56px;
+    }
+
+    .fan-propeller {
+      position: absolute;
+      top: -22px;
+      left: 50%;
+      width: 48px;
+      height: 48px;
+      margin-left: -24px;
+      z-index: 3;
+    }
+
+    .fan-propeller::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #e0f2fe 0deg 45deg, #38bdf8 45deg 90deg, #e0f2fe 90deg 135deg, #38bdf8 135deg 180deg, #e0f2fe 180deg 225deg, #38bdf8 225deg 270deg, #e0f2fe 270deg 315deg, #38bdf8 315deg 360deg);
+      border: 2px solid #0ea5e9;
+    }
+
+    .inc-part--fan.is-active .fan-propeller::before {
+      animation: fan-spin 0.5s linear infinite;
+    }
+
+    .egg-tray-panel.is-running .inc-part--fan.is-active .fan-propeller::before {
+      animation-duration: 0.2s;
+    }
+
+    .wind-lines {
+      position: absolute;
+      right: -28px;
+      top: 50%;
+      width: 24px;
+      height: 40px;
+      opacity: 0;
+    }
+
+    .wind-lines span {
+      display: block;
+      height: 3px;
+      background: #7dd3fc;
+      border-radius: 2px;
+      margin: 6px 0;
+      transform: scaleX(0);
+      transform-origin: left center;
+    }
+
+    .inc-part--fan.is-active .wind-lines {
+      opacity: 1;
+    }
+
+    .inc-part--fan.is-active .wind-lines span {
+      animation: wind-blow 0.4s ease-in-out infinite;
+    }
+
+    .inc-part--fan.is-active .wind-lines span:nth-child(2) { animation-delay: 0.1s; }
+    .inc-part--fan.is-active .wind-lines span:nth-child(3) { animation-delay: 0.2s; }
+
+    @keyframes fan-spin {
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes wind-blow {
+      0% { transform: scaleX(0); opacity: 0; }
+      50% { transform: scaleX(1.2); opacity: 1; }
+      100% { transform: scaleX(0); opacity: 0; margin-left: 12px; }
+    }
+
+    /* 翻蛋小机器人 */
+    .inc-part--turner {
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%) scale(0.85);
+      z-index: 6;
+    }
+
+    .inc-part--turner.is-active {
+      animation: turner-pop-in 0.55s cubic-bezier(0.34, 1.4, 0.64, 1) forwards;
+    }
+
+    @keyframes turner-pop-in {
+      0% { transform: translateX(-50%) scale(0); opacity: 0; }
+      70% { transform: translateX(-50%) scale(1.12); opacity: 1; }
+      100% { transform: translateX(-50%) scale(1); opacity: 1; }
+    }
+
+    .mascot--turner {
+      flex-direction: row;
+      gap: 4px;
+    }
+
+    .mascot--turner .mascot-body {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, #c4b5fd, #8b5cf6);
+      border: 3px solid #ddd6fe;
+      position: relative;
+    }
+
+    .mascot--turner .mascot-face {
+      width: 44px;
+      height: 44px;
+    }
+
+    .turner-arms {
+      display: flex;
+      gap: 2px;
+      align-items: flex-end;
+      height: 50px;
+    }
+
+    .turner-arm-char {
+      width: 10px;
+      height: 28px;
+      background: #a78bfa;
+      border-radius: 5px;
+      transform-origin: bottom center;
+    }
+
+    .inc-part--turner.is-active .turner-arm-char--l {
+      animation: arm-wave-l 0.6s ease-in-out infinite;
+    }
+
+    .inc-part--turner.is-active .turner-arm-char--r {
+      animation: arm-wave-r 0.6s ease-in-out infinite;
+    }
+
+    @keyframes arm-wave-l {
+      0%, 100% { transform: rotate(25deg); }
+      50% { transform: rotate(-35deg); }
+    }
+
+    @keyframes arm-wave-r {
+      0%, 100% { transform: rotate(-25deg); }
+      50% { transform: rotate(35deg); }
+    }
+
+    .egg-tray-panel.has-turner.is-running .egg-grid {
+      animation: eggs-roll 1.2s ease-in-out infinite;
+    }
+
+    @keyframes eggs-roll {
+      0%, 100% { transform: rotate(-6deg) scale(1); }
+      25% { transform: rotate(3deg) scale(1.02); }
+      50% { transform: rotate(6deg) scale(1); }
+      75% { transform: rotate(-3deg) scale(1.02); }
+    }
+
+    /* 水盘小水滴 */
+    .inc-part--water {
+      bottom: 18px;
+      left: 18px;
+      z-index: 5;
+    }
+
+    .inc-part--water.is-active {
+      animation: water-mascot-bounce 0.9s ease-in-out 0.45s infinite;
+    }
+
+    @keyframes water-mascot-bounce {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-8px) scale(1.05); }
+    }
+
+    .mascot--water .mascot-body {
+      width: 48px;
+      height: 52px;
+      background: linear-gradient(180deg, #67e8f9 0%, #06b6d4 55%, #0891b2 100%);
+      border-radius: 50% 50% 50% 50% / 60% 60% 40% 40%;
+      border: 3px solid #a5f3fc;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .mascot--water .mascot-face {
+      width: 48px;
+      height: 40px;
+    }
+
+    .water-tray-visual {
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 64px;
+      height: 12px;
+      background: linear-gradient(180deg, #38bdf8, #0284c7);
+      border-radius: 4px;
+      border: 2px solid #7dd3fc;
+    }
+
+    .water-tray-visual::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
+      animation: water-shine 1.2s ease-in-out infinite;
+    }
+
+    .splash {
+      position: absolute;
+      top: -12px;
+      left: 50%;
+      width: 8px;
+      height: 8px;
+      margin-left: -4px;
+      background: #bae6fd;
+      border-radius: 50%;
+      opacity: 0;
+    }
+
+    .inc-part--water.is-active .splash {
+      animation: splash-pop 0.8s ease-out infinite;
+    }
+
+    .inc-part--water.is-active .splash:nth-child(2) { margin-left: 8px; animation-delay: 0.25s; }
+    .inc-part--water.is-active .splash:nth-child(3) { margin-left: -16px; animation-delay: 0.5s; }
+
+    @keyframes water-shine {
+      to { transform: translateX(100%); }
+    }
+
+    @keyframes splash-pop {
+      0% { opacity: 0; transform: translateY(0) scale(0.5); }
+      40% { opacity: 1; transform: translateY(-14px) scale(1.2); }
+      100% { opacity: 0; transform: translateY(-24px) scale(0.3); }
+    }
+
+    /* 温度计 / 湿度计小人 */
+    .inc-part--thermo {
+      right: -24px;
+      top: 72px;
+      z-index: 7;
+    }
+
+    .inc-part--hygro {
+      right: -24px;
+      top: 168px;
+      z-index: 7;
+    }
+
+    .inc-part--thermo.is-active,
+    .inc-part--hygro.is-active {
+      animation: mascot-pop 0.5s cubic-bezier(0.34, 1.4, 0.64, 1) forwards, mascot-wiggle 1.2s ease-in-out 0.6s infinite;
+    }
+
+    .mascot--gauge .mascot-body {
+      width: 40px;
+      min-height: 72px;
+      padding-bottom: 8px;
+      border-radius: 12px 12px 8px 8px;
+      background: rgba(14, 36, 68, 0.95);
+      border: 2px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .mascot--gauge.mascot--thermo .mascot-body {
+      border-color: rgba(248, 113, 113, 0.5);
+    }
+
+    .mascot--gauge.mascot--hygro .mascot-body {
+      border-color: rgba(52, 211, 153, 0.5);
+    }
+
+    .mascot--gauge .mascot-face {
+      width: 40px;
+      height: 32px;
+      flex-shrink: 0;
+    }
+
+    .mascot--gauge .mascot-eye { top: 6px; }
+    .mascot--gauge .mascot-eye--l { left: 8px; }
+    .mascot--gauge .mascot-eye--r { right: 8px; }
+    .mascot--gauge .mascot-mouth { bottom: 4px; width: 10px; height: 6px; }
+
+    .gauge-tube {
+      width: 14px;
+      height: 36px;
+      margin-top: 2px;
+      background: rgba(100, 116, 139, 0.35);
+      border-radius: 7px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gauge-fill {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 50%;
+      border-radius: 7px 7px 0 0;
+      transition: height 0.35s ease;
+    }
+
+    .mascot--thermo .gauge-fill {
+      background: linear-gradient(180deg, #f87171, #fca5a5);
+    }
+
+    .mascot--hygro .gauge-fill {
+      background: linear-gradient(180deg, #34d399, #6ee7b7);
+    }
+
+    .gauge-value {
+      font-size: 10px;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 700;
+      margin-top: 4px;
+      color: var(--teal-light);
+    }
+
+    .egg-tray-label {
+      flex-shrink: 0;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 800;
+      text-align: center;
+      color: #fde68a;
+      background: rgba(0, 0, 0, 0.25);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.2);
+      letter-spacing: 0.05em;
+    }
+
+    .egg-tray-label strong {
+      font-size: 15px;
+      color: #fef08a;
+    }
+
+    .egg-grid-wrap {
+      flex: 1;
+      overflow: auto;
+      padding: 6px 8px 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .egg-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 4px;
+      width: 100%;
+      transform-origin: center center;
+    }
+
+    .mini-egg {
+      width: 100%;
+      max-width: 52px;
+      height: 64px;
+      margin: 0 auto;
+      background-color: #000;
+      background-size: contain;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 6px;
+      position: relative;
+      transition: background-image 0.35s ease, transform 0.35s ease;
+    }
+
+    .egg-tray-panel.is-running .mini-egg {
+      animation: egg-wiggle 1.5s ease-in-out infinite;
+    }
+
+    .egg-tray-panel.has-turner.is-running .mini-egg {
+      animation: egg-wiggle 0.8s ease-in-out infinite, egg-flip 2.4s ease-in-out infinite;
+    }
+
+    @keyframes egg-wiggle {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(4deg) scale(1.05); }
+    }
+
+    @keyframes egg-flip {
+      0%, 100% { transform: rotate(-4deg) scale(1); }
+      50% { transform: rotate(4deg) scaleX(-1); }
+    }
+
+    .mini-egg:nth-child(odd) { animation-delay: 0.05s; }
+    .mini-egg:nth-child(3n) { animation-delay: 0.15s; }
+    .mini-egg:nth-child(5n) { animation-delay: 0.25s; }
+
+    .incubator-led {
+      position: absolute;
+      bottom: 10px;
+      right: 12px;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #64748b;
+      box-shadow: 0 0 6px currentColor;
+      z-index: 6;
+    }
+
+    .incubator-led.is-on {
+      background: var(--success);
+      color: var(--success);
+      animation: led-pulse 1.5s ease-in-out infinite;
+    }
+
+    .incubator-status {
+      position: absolute;
+      bottom: 10px;
+      left: 12px;
+      font-size: 9px;
+      color: var(--muted);
+      z-index: 6;
+    }
+
+    @keyframes led-pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.5; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .inc-part.is-active,
+      .inc-part--heat.is-active,
+      .inc-part--fan.is-active,
+      .inc-part--water.is-active,
+      .inc-part--thermo.is-active,
+      .inc-part--hygro.is-active,
+      .inc-part--heat.is-active .mascot-body,
+      .inc-part--heat.is-active .heat-glow,
+      .inc-part--heat.is-active .heat-rays,
+      .inc-part--fan.is-active .fan-propeller::before,
+      .inc-part--fan.is-active .wind-lines span,
+      .inc-part--turner.is-active .turner-arm-char,
+      .egg-tray-panel.has-turner.is-running .egg-grid,
+      .egg-tray-panel.is-running .mini-egg,
+      .inc-part--water.is-active .splash,
+      .inc-part--water.is-active .water-tray-visual::after,
+      .inc-part.is-active .mascot-say,
+      .mascot-eye,
+      .incubator-led.is-on { animation: none; }
+    }
+
+    /* 胚胎发育（中间栏下方） */
+    .embryo-panel {
+      text-align: center;
+      padding: 16px 8px 8px;
+      border-top: 1px dashed var(--border);
+    }
+
+    .embryo-panel h3 {
+      margin: 0 0 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--teal-light);
+    }
+
+    .embryo-img-wrap {
+      margin: 0 auto;
+      max-width: 220px;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #000;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    .embryo-img-wrap img {
+      width: 100%;
+      height: auto;
+      display: block;
+      transition: opacity 0.35s ease;
+    }
+
+    .embryo-img-wrap img.is-fading { opacity: 0.4; }
+
+    .embryo-desc {
+      margin-top: 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--teal-light);
+      line-height: 1.5;
+      min-height: 2.8em;
+    }
+
+    /* 右侧控制 */
+    .control-group { margin-bottom: 16px; }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+
+    .control-group label span { color: var(--warm); font-family: "JetBrains Mono", monospace; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--teal);
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .metric-card {
+      padding: 10px;
+      border-radius: 10px;
+      background: rgba(14, 36, 68, 0.7);
+      border: 1px solid var(--border);
+      text-align: center;
+    }
+
+    .metric-card .label { font-size: 11px; color: var(--muted); }
+    .metric-card .value {
+      font-size: 18px;
+      font-weight: 700;
+      font-family: "JetBrains Mono", monospace;
+      margin-top: 4px;
+    }
+
+    .metric-card--temp .value { color: #fca5a5; }
+    .metric-card--humid .value { color: #6ee7b7; }
+
+    .success-meter h4 {
+      margin: 0 0 8px;
+      font-size: 13px;
+    }
+
+    .success-bar {
+      height: 12px;
+      border-radius: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      overflow: hidden;
+      position: relative;
+    }
+
+    .success-fill {
+      height: 100%;
+      border-radius: 6px;
+      background: linear-gradient(90deg, var(--danger), var(--warn), var(--success));
+      transition: width 0.35s ease;
+    }
+
+    .success-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .success-pct {
+      text-align: center;
+      font-size: 22px;
+      font-weight: 800;
+      font-family: "JetBrains Mono", monospace;
+      color: var(--success);
+      margin-top: 6px;
+    }
+
+    .success-breakdown {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 10px;
+      margin-top: 10px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .success-breakdown span em {
+      font-style: normal;
+      font-family: "JetBrains Mono", monospace;
+      font-weight: 600;
+      color: var(--teal-light);
+    }
+
+    .success-formula {
+      margin: 8px 0 0;
+      font-size: 10px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .chart-wrap {
+      margin-top: 12px;
+    }
+
+    .chart-wrap h4 { margin: 0 0 6px; font-size: 12px; color: var(--muted); }
+
+    #env-chart {
+      width: 100%;
+      height: 128px;
+      border-radius: 8px;
+      background: rgba(10, 28, 52, 0.6);
+      display: block;
+    }
+
+    /* 孵化记录 */
+    .records-section {
+      padding: 0 20px 24px;
+      max-width: 1400px;
+      margin: 0 auto;
+      width: 100%;
+    }
+
+    .records-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .records-head h3 { margin: 0; font-size: 15px; }
+
+    .records-table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      background: var(--card);
+    }
+
+    table.records {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    table.records th,
+    table.records td {
+      padding: 10px 12px;
+      text-align: left;
+      border-bottom: 1px solid rgba(125, 211, 252, 0.15);
+    }
+
+    table.records th {
+      background: rgba(14, 36, 68, 0.8);
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    table.records tr:last-child td { border-bottom: none; }
+
+    table.records .empty-row td {
+      text-align: center;
+      color: var(--muted);
+      font-style: italic;
+      padding: 24px;
+    }
+
+    /* 弹窗 */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      background: rgba(8, 20, 40, 0.75);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .modal-overlay.is-open { display: flex; }
+
+    .modal {
+      background: var(--card);
+      border: 1px solid var(--border-bright);
+      border-radius: var(--radius);
+      max-width: 480px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.4);
+    }
+
+    .modal h2 { margin: 0 0 16px; font-size: 18px; color: var(--warm); }
+
+    .modal h3 { margin: 16px 0 6px; font-size: 14px; color: var(--teal-light); }
+
+    .modal p, .modal li { font-size: 13px; color: var(--muted); margin: 0 0 8px; }
+
+    .modal ol { padding-left: 20px; margin: 0; }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+      justify-content: flex-end;
+    }
+
+    .modal--success { text-align: center; max-width: 420px; }
+
+    .modal-actions--success {
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+
+    .chick-emoji {
+      font-size: 64px;
+      margin: 12px 0;
+      animation: chick-bounce 0.8s ease infinite alternate;
+    }
+
+    @keyframes chick-bounce {
+      from { transform: translateY(0); }
+      to { transform: translateY(-8px); }
+    }
+
+    .result-highlight {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--success);
+      font-family: "JetBrains Mono", monospace;
+    }
+
+    @media (max-width: 1024px) {
+      .sim-layout {
+        grid-template-columns: 1fr 1fr;
+      }
+      .panel--left { grid-column: 1; }
+      .panel--center { grid-column: 1 / -1; order: -1; }
+      .panel--controls { grid-column: 2; }
+      .center-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(180px, 220px);
+      }
+    }
+
+    @media (max-width: 720px) {
+      .center-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .sim-layout { grid-template-columns: 1fr; }
+      .panel--left,
+      .panel--center,
+      .panel--controls { grid-column: 1; }
+      .header-actions .btn--ghost { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="site-bg" aria-hidden="true"></div>
+
+  <div class="content-wrap">
+    <header class="site-header">
+      <a class="brand" href="../../index.html">
+        <span class="brand-icon" aria-hidden="true">🥚</span>
+        <span>
+          <span class="brand-text">孵蛋互动模拟器</span>
+          <span class="brand-sub">小学科学 · 生命科学</span>
+        </span>
+      </a>
+      <div class="header-actions">
+        <button type="button" class="btn btn--ghost" id="btn-help">帮助</button>
+        <button type="button" class="btn btn--ghost" id="btn-reset">重置</button>
+      </div>
+    </header>
+
+    <section class="stage-bar">
+      <div class="stage-info">
+        <h2>孵化阶段</h2>
+        <p class="stage-day" id="stage-day">第 <strong>1</strong> <span>天 / 共 21 天</span></p>
+      </div>
+      <div class="progress-wrap">
+        <div class="progress-label">
+          <span>孵化进度</span>
+          <span id="progress-pct">0%</span>
+        </div>
+        <div class="progress-track">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+      <button type="button" class="btn btn--primary" id="btn-start">开始孵化（100 枚鸡蛋）</button>
+    </section>
+
+    <div class="sim-layout">
+      <!-- 左侧：组件 + 组装 -->
+      <aside class="panel panel--left">
+        <h3>孵蛋器组件</h3>
+        <p class="panel-hint">组件均为可选，拖拽或点击安装到下方孵蛋器</p>
+        <div class="component-list" id="component-list">
+          <div class="component-item" draggable="true" data-id="heat" data-name="加热灯泡">
+            <span class="comp-icon comp-icon--heat">💡</span>
+            <span class="comp-name">加热灯泡</span>
+          </div>
+          <div class="component-item" draggable="true" data-id="fan" data-name="风扇">
+            <span class="comp-icon comp-icon--fan">🌀</span>
+            <span class="comp-name">风扇</span>
+          </div>
+          <div class="component-item" draggable="true" data-id="turner" data-name="翻蛋器">
+            <span class="comp-icon comp-icon--turn">🔄</span>
+            <span class="comp-name">翻蛋器</span>
+          </div>
+          <div class="component-item" draggable="true" data-id="thermo" data-name="温度计">
+            <span class="comp-icon comp-icon--temp">🌡️</span>
+            <span class="comp-name">温度计</span>
+          </div>
+          <div class="component-item" draggable="true" data-id="hygro" data-name="湿度计">
+            <span class="comp-icon comp-icon--humid">💧</span>
+            <span class="comp-name">湿度计</span>
+          </div>
+          <div class="component-item" draggable="true" data-id="water" data-name="水盘">
+            <span class="comp-icon comp-icon--water">🫧</span>
+            <span class="comp-name">水盘</span>
+          </div>
+        </div>
+        <div class="selected-list">
+          <h3>已选择的组件</h3>
+          <p class="selected-empty" id="selected-empty">尚未选择任何组件</p>
+          <ul id="selected-ul" hidden></ul>
+        </div>
+
+        <div class="left-divider">
+          <h3>孵蛋器组装</h3>
+          <p class="panel-hint">拖放或点击安装，小帮手会在中间 100 枚蛋旁登场</p>
+        </div>
+        <div class="drop-zone" id="drop-zone">
+          <p class="drop-placeholder">将组件拖放到此处，或点击上方组件快速安装</p>
+        </div>
+      </aside>
+
+      <!-- 中间：100 枚蛋 + 单蛋发育（两块独立卡片） -->
+      <section class="panel panel--center" aria-label="孵蛋观察">
+        <div class="center-grid">
+          <div class="center-card egg-tray-panel" id="egg-tray-panel">
+            <div class="inc-part inc-part--heat" data-part="heat" aria-hidden="true">
+              <div class="mascot mascot--heat">
+                <p class="mascot-say">好暖和呀~</p>
+                <div class="heat-rays" aria-hidden="true">
+                  <span></span><span></span><span></span><span></span>
+                  <span></span><span></span><span></span><span></span>
+                </div>
+                <div class="mascot-body">
+                  <div class="mascot-face">
+                    <span class="mascot-eye mascot-eye--l"></span>
+                    <span class="mascot-eye mascot-eye--r"></span>
+                    <span class="mascot-mouth"></span>
+                  </div>
+                </div>
+                <span class="heat-glow" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="inc-part inc-part--fan" data-part="fan" aria-hidden="true">
+              <div class="mascot mascot--fan">
+                <p class="mascot-say">呼呼呼~</p>
+                <span class="fan-propeller" aria-hidden="true"></span>
+                <div class="mascot-body">
+                  <div class="mascot-face">
+                    <span class="mascot-eye mascot-eye--l"></span>
+                    <span class="mascot-eye mascot-eye--r"></span>
+                    <span class="mascot-mouth"></span>
+                  </div>
+                </div>
+                <div class="wind-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+              </div>
+            </div>
+            <div class="inc-part inc-part--turner" data-part="turner" aria-hidden="true">
+              <div class="mascot mascot--turner">
+                <p class="mascot-say">翻翻身~</p>
+                <div class="turner-arms" aria-hidden="true">
+                  <span class="turner-arm-char turner-arm-char--l"></span>
+                  <div class="mascot-body">
+                    <div class="mascot-face">
+                      <span class="mascot-eye mascot-eye--l"></span>
+                      <span class="mascot-eye mascot-eye--r"></span>
+                      <span class="mascot-mouth"></span>
+                    </div>
+                  </div>
+                  <span class="turner-arm-char turner-arm-char--r"></span>
+                </div>
+              </div>
+            </div>
+            <div class="inc-part inc-part--water" data-part="water" aria-hidden="true">
+              <div class="mascot mascot--water">
+                <p class="mascot-say">湿润润~</p>
+                <span class="splash"></span><span class="splash"></span><span class="splash"></span>
+                <div class="mascot-body">
+                  <div class="mascot-face">
+                    <span class="mascot-eye mascot-eye--l"></span>
+                    <span class="mascot-eye mascot-eye--r"></span>
+                    <span class="mascot-mouth"></span>
+                  </div>
+                </div>
+                <span class="water-tray-visual" aria-hidden="true"></span>
+              </div>
+            </div>
+            <div class="inc-part inc-part--thermo" data-part="thermo" aria-hidden="true">
+              <div class="mascot mascot--gauge mascot--thermo">
+                <p class="mascot-say">几度啦？</p>
+                <div class="mascot-body">
+                  <div class="mascot-face">
+                    <span class="mascot-eye mascot-eye--l"></span>
+                    <span class="mascot-eye mascot-eye--r"></span>
+                    <span class="mascot-mouth"></span>
+                  </div>
+                  <div class="gauge-tube"><span class="gauge-fill" id="gauge-temp-fill"></span></div>
+                  <span class="gauge-value" id="gauge-temp-val">--</span>
+                </div>
+              </div>
+            </div>
+            <div class="inc-part inc-part--hygro" data-part="hygro" aria-hidden="true">
+              <div class="mascot mascot--gauge mascot--hygro">
+                <p class="mascot-say">干不干？</p>
+                <div class="mascot-body">
+                  <div class="mascot-face">
+                    <span class="mascot-eye mascot-eye--l"></span>
+                    <span class="mascot-eye mascot-eye--r"></span>
+                    <span class="mascot-mouth"></span>
+                  </div>
+                  <div class="gauge-tube"><span class="gauge-fill" id="gauge-humid-fill"></span></div>
+                  <span class="gauge-value" id="gauge-humid-val">--</span>
+                </div>
+              </div>
+            </div>
+            <div class="egg-grid-wrap">
+              <div class="egg-grid" id="egg-grid" aria-label="孵蛋器内的 100 枚鸡蛋"></div>
+            </div>
+            <span class="incubator-status" id="incubator-status">待机</span>
+            <span class="incubator-led" id="incubator-led" title="运行指示灯"></span>
+          </div>
+          <div class="center-card embryo-panel embryo-panel--single">
+            <h3>单枚观察</h3>
+            <div class="embryo-img-wrap">
+              <img
+                id="embryo-img"
+                src="../../assets/images/egg-embryo/day-1.png"
+                alt="第 1 天蛋内胚胎发育示意图"
+                width="220"
+                height="280"
+              />
+            </div>
+            <p class="embryo-desc" id="embryo-desc">第 1 天：胚胎开始发育</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 右侧：参数 -->
+      <aside class="panel panel--controls">
+        <h3>参数控制</h3>
+        <p class="panel-hint">调整温度与湿度，观察对孵化的影响</p>
+        <p class="panel-hint panel-hint--pause" id="pause-env-hint" hidden>暂停时可调至更高温湿度，会记入当天并影响之后成功率</p>
+
+        <div class="control-group">
+          <label>温度 <span id="temp-label">37°C</span></label>
+          <input type="range" id="temp-slider" min="20" max="60" value="37" step="0.5" />
+          <div class="range-labels"><span id="temp-range-min">20°C</span><span id="temp-range-max">60°C</span></div>
+        </div>
+
+        <div class="control-group">
+          <label>湿度 <span id="humid-label">55%</span></label>
+          <input type="range" id="humid-slider" min="50" max="80" value="55" step="1" />
+          <div class="range-labels"><span id="humid-range-min">50%</span><span id="humid-range-max">80%</span></div>
+        </div>
+
+        <div class="metrics">
+          <div class="metric-card metric-card--temp">
+            <div class="label">实际温度</div>
+            <div class="value" id="actual-temp">37.0°C</div>
+          </div>
+          <div class="metric-card metric-card--humid">
+            <div class="label">实际湿度</div>
+            <div class="value" id="actual-humid">55%</div>
+          </div>
+        </div>
+
+        <div class="success-meter" id="success-meter" hidden>
+          <h4>孵化成功率</h4>
+          <div class="success-bar">
+            <div class="success-fill" id="success-fill" style="width: 0%"></div>
+          </div>
+          <div class="success-labels"><span>0%</span><span>75%</span><span>100%</span></div>
+          <div class="success-pct" id="success-pct">0%</div>
+          <div class="success-breakdown" aria-label="得分明细">
+            <span>组件 <em id="score-comp">0</em>/40</span>
+            <span>温度 <em id="score-temp">0</em>/35</span>
+            <span>湿度 <em id="score-humid">0</em>/25</span>
+          </div>
+          <p class="success-formula">合计满分 100：组件最多 40 分；每天温湿度记入图表，越接近 37.5°C、55%–65% 越好；历史每一天的环境会累积影响之后成功率（暂停可调更高温湿度并补记当天）。</p>
+        </div>
+
+        <div class="chart-wrap">
+          <h4>环境数据图表</h4>
+          <canvas id="env-chart" width="260" height="128"></canvas>
+        </div>
+      </aside>
+    </div>
+
+    <section class="records-section">
+      <div class="records-head">
+        <h3>孵化记录</h3>
+        <button type="button" class="btn btn--ghost" id="btn-clear-records">清除记录</button>
+      </div>
+      <div class="records-table-wrap">
+        <table class="records">
+          <thead>
+            <tr>
+              <th>孵化时间</th>
+              <th>所选组件</th>
+              <th>平均温度</th>
+              <th>平均湿度</th>
+              <th>孵化数量</th>
+              <th>孵化率</th>
+            </tr>
+          </thead>
+          <tbody id="records-body">
+            <tr class="empty-row"><td colspan="6">暂无孵化记录</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- 帮助 -->
+  <div class="modal-overlay" id="modal-help" role="dialog" aria-labelledby="help-title">
+    <div class="modal">
+      <h2 id="help-title">孵蛋模拟器使用指南</h2>
+      <h3>1. 组件选择与组装</h3>
+      <p>组件均为可选项，可按需拖拽或点击安装。装得越多，孵化成功率中的「组件」得分越高（最多 6 种）。</p>
+      <h3>2. 参数调节</h3>
+      <p>使用右侧滑块调节温度与湿度。鸡蛋孵化适宜温度约 <strong>37.5°C</strong>，相对湿度约 <strong>55%–65%</strong>。</p>
+      <h3>3. 过程观察</h3>
+      <p>点击顶部「开始孵化」后，可观察 21 天内蛋内胚胎的发育变化，并查看环境曲线与成功率。</p>
+      <h3>4. 操作提示</h3>
+      <p>可点击或拖动组件安装；在电脑端体验最佳。数据保存在本机浏览器，不会上传服务器。</p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn--primary" id="btn-help-close">我知道了</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 成功 -->
+  <div class="modal-overlay" id="modal-success" role="dialog">
+    <div class="modal modal--success">
+      <h2>孵化成功！</h2>
+      <p>恭喜你成功孵化出了健康的小鸡！</p>
+      <div class="chick-emoji" aria-hidden="true">🐣</div>
+      <h3>孵化结果</h3>
+      <p>在 100 枚蛋中，你成功孵化了 <span class="result-highlight" id="result-count">0</span> 只健康的小鸡，孵化成功率为 <span class="result-highlight" id="result-rate">0%</span>。</p>
+      <p id="result-message">通过精确控制温度和湿度，你为小鸡创造了良好的孵化环境。</p>
+      <div class="modal-actions modal-actions--success">
+        <button type="button" class="btn btn--ghost" id="btn-result-cancel">取消</button>
+        <button type="button" class="btn" id="btn-result-view">查看</button>
+        <button type="button" class="btn btn--primary" id="btn-restart">重新开始</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var TOTAL_DAYS = 21;
+      var EGG_COUNT = 100;
+      var ALL_COMPONENTS = ["heat", "fan", "turner", "thermo", "hygro", "water"];
+
+      var EMBRYO_IMG_BASE = "../../assets/images/egg-embryo/day-";
+      var EMBRYO_DAY_TEXT = [
+        "",
+        "胚胎开始发育",
+        "细胞快速分裂",
+        "形成血管",
+        "心脏开始跳动",
+        "眼睛开始形成",
+        "四肢开始发育",
+        "羽毛开始发育",
+        "喙和爪开始发育",
+        "胚胎体明显增大",
+        "羽毛覆盖身体",
+        "眼睑闭合",
+        "鳞片开始形成",
+        "胚胎快速生长",
+        "胚胎开始转向",
+        "羽毛覆盖全身",
+        "胚胎占据大部分空间",
+        "蛋黄开始被吸收",
+        "羊水减少",
+        "准备出壳",
+        "胚胎转身",
+        "小鸡准备出壳"
+      ];
+      var embryoImg = document.getElementById("embryo-img");
+      var eggTrayPanel = document.getElementById("egg-tray-panel");
+
+      var installed = {};
+      var isRunning = false;
+      var isPaused = false;
+      var currentDay = 1;
+      var simTimer = null;
+      var chartData = { days: [], temp: [], humid: [] };
+      var tempHistory = [];
+      var humidityHistory = [];
+
+      var dropZone = document.getElementById("drop-zone");
+      var componentList = document.getElementById("component-list");
+      var selectedEmpty = document.getElementById("selected-empty");
+      var selectedUl = document.getElementById("selected-ul");
+      var tempSlider = document.getElementById("temp-slider");
+      var humidSlider = document.getElementById("humid-slider");
+      var tempRangeMax = document.getElementById("temp-range-max");
+      var humidRangeMax = document.getElementById("humid-range-max");
+      var pauseEnvHint = document.getElementById("pause-env-hint");
+      var btnStart = document.getElementById("btn-start");
+      var recordsBody = document.getElementById("records-body");
+      var chartCanvas = document.getElementById("env-chart");
+      var chartCtx = chartCanvas.getContext("2d");
+      var incubatorStatus = document.getElementById("incubator-status");
+      var successMeter = document.getElementById("success-meter");
+
+      function setSuccessMeterVisible(visible) {
+        if (successMeter) successMeter.hidden = !visible;
+      }
+
+      function initEggGrid() {
+        var grid = document.getElementById("egg-grid");
+        grid.innerHTML = "";
+        for (var i = 0; i < EGG_COUNT; i++) {
+          var d = document.createElement("div");
+          d.className = "mini-egg";
+          d.setAttribute("aria-hidden", "true");
+          d.setAttribute("role", "img");
+          grid.appendChild(d);
+        }
+        updateMiniEggImages(1);
+      }
+
+      function updateMiniEggImages(day) {
+        var d = Math.max(1, Math.min(TOTAL_DAYS, day));
+        var src = EMBRYO_IMG_BASE + d + ".png";
+        var label = "第 " + d + " 天：" + (EMBRYO_DAY_TEXT[d] || "");
+        document.querySelectorAll(".mini-egg").forEach(function (el) {
+          el.style.backgroundImage = "url(" + src + ")";
+          el.setAttribute("aria-label", label);
+        });
+      }
+
+      function getActualTemp() {
+        return parseFloat(tempSlider.value);
+      }
+
+      function getActualHumid() {
+        return parseInt(humidSlider.value, 10);
+      }
+
+      function countInstalledComponents() {
+        var n = 0;
+        ALL_COMPONENTS.forEach(function (id) {
+          if (installed[id]) n += 1;
+        });
+        return n;
+      }
+
+      function getTempFactor(temperature) {
+        var tempFactor = 0.0;
+        if (temperature < 33 || temperature > 40) {
+          tempFactor = 0.0;
+        } else if (temperature >= 33 && temperature <= 34) {
+          tempFactor = (temperature - 33) * 0.3;
+        } else if (temperature > 34 && temperature < 34.5) {
+          tempFactor = 0.3;
+        } else if (temperature >= 34.5 && temperature <= 35.5) {
+          tempFactor = 0.3 + (temperature - 34.5) * 0.3;
+        } else if (temperature > 35.5 && temperature < 36) {
+          tempFactor = 0.6;
+        } else if (temperature >= 36 && temperature <= 36.5) {
+          tempFactor = 0.6 + (temperature - 36) * 0.2;
+        } else if (temperature > 36.5 && temperature < 37) {
+          tempFactor = 0.7 + (temperature - 36.5) * 0.2;
+        } else if (temperature >= 37 && temperature <= 38) {
+          tempFactor = 0.8;
+        } else if (temperature > 38 && temperature < 38.5) {
+          tempFactor = 0.8 - (temperature - 38) * 0.4;
+        } else if (temperature >= 38.5 && temperature <= 39.5) {
+          tempFactor = 0.6 - (temperature - 38.5) * 0.2;
+        } else if (temperature > 39.5 && temperature <= 40) {
+          tempFactor = 0.4 - (temperature - 39.5) * 0.8;
+        }
+        return Math.min(1.0, Math.max(0.0, tempFactor));
+      }
+
+      function getHumidityFactor(humidity) {
+        var humidityDiff = Math.abs(humidity - 60);
+        return Math.max(0.5, 1 - humidityDiff * 0.01);
+      }
+
+      function calcSuccessRate(tempNow, humidNow) {
+        var compCount = countInstalledComponents();
+        var componentScore = (compCount / ALL_COMPONENTS.length) * 30;
+        var baseRate = 50 + componentScore + 20;
+        var tempFactor = getTempFactor(tempNow);
+        var humidityFactor = getHumidityFactor(humidNow);
+        var total = Math.min(100, Math.max(0, Math.round(baseRate * tempFactor * humidityFactor)));
+        return {
+          total: total,
+          comp: Math.round((compCount / ALL_COMPONENTS.length) * 40),
+          temp: Math.round(35 * tempFactor),
+          humid: Math.round(25 * humidityFactor),
+          tempFactor: tempFactor,
+          humidityFactor: humidityFactor,
+          baseRate: baseRate
+        };
+      }
+
+      function recordEnvironmentForDay(day, temp, humid) {
+        var n = chartData.days.length;
+        if (n > 0 && chartData.days[n - 1] === day) {
+          chartData.temp[n - 1] = temp;
+          chartData.humid[n - 1] = humid;
+          if (isRunning || isPaused) {
+            if (tempHistory.length) tempHistory[tempHistory.length - 1] = temp;
+            if (humidityHistory.length) humidityHistory[humidityHistory.length - 1] = humid;
+          }
+        } else {
+          chartData.days.push(day);
+          chartData.temp.push(temp);
+          chartData.humid.push(humid);
+          if (isRunning || isPaused) {
+            tempHistory.push(temp);
+            humidityHistory.push(humid);
+          }
+        }
+        drawChart();
+      }
+
+      function applySliderRanges() {
+        if (isPaused) {
+          tempSlider.max = 65;
+          humidSlider.max = 95;
+          if (tempRangeMax) tempRangeMax.textContent = "65°C";
+          if (humidRangeMax) humidRangeMax.textContent = "95%";
+          if (pauseEnvHint) pauseEnvHint.hidden = false;
+        } else {
+          tempSlider.max = 60;
+          humidSlider.max = 80;
+          if (tempRangeMax) tempRangeMax.textContent = "60°C";
+          if (humidRangeMax) humidRangeMax.textContent = "80%";
+          if (pauseEnvHint) pauseEnvHint.hidden = true;
+        }
+        if (parseFloat(tempSlider.value) > parseFloat(tempSlider.max)) {
+          tempSlider.value = tempSlider.max;
+        }
+        if (parseInt(humidSlider.value, 10) > parseInt(humidSlider.max, 10)) {
+          humidSlider.value = humidSlider.max;
+        }
+      }
+
+      function updateIncubatorVisual(temp, humid) {
+        ALL_COMPONENTS.forEach(function (id) {
+          var part = eggTrayPanel.querySelector('[data-part="' + id + '"]');
+          if (!part) return;
+          var on = !!installed[id];
+          part.classList.toggle("is-active", on);
+          part.setAttribute("aria-hidden", on ? "false" : "true");
+        });
+        eggTrayPanel.classList.toggle("has-heat", !!installed.heat);
+        eggTrayPanel.classList.toggle("has-turner", !!installed.turner);
+        eggTrayPanel.classList.toggle("is-running", isRunning);
+
+        if (installed.thermo) {
+          var tempGaugeMax = Math.max(45, parseFloat(tempSlider.max) || 60);
+          var tempPct = Math.min(92, Math.max(18, ((temp - 20) / (tempGaugeMax - 20)) * 100));
+          document.getElementById("gauge-temp-fill").style.height = tempPct + "%";
+          document.getElementById("gauge-temp-val").textContent = temp.toFixed(1) + "°C";
+        }
+        if (installed.hygro) {
+          var humidGaugeMax = Math.max(85, parseInt(humidSlider.max, 10) || 80);
+          var humidPct = Math.min(92, Math.max(18, ((humid - 45) / (humidGaugeMax - 45)) * 100));
+          document.getElementById("gauge-humid-fill").style.height = humidPct + "%";
+          document.getElementById("gauge-humid-val").textContent = Math.round(humid) + "%";
+        }
+
+        if (isRunning) incubatorStatus.textContent = "孵化中…";
+        else if (isPaused) incubatorStatus.textContent = "已暂停 · 第 " + currentDay + " 天";
+        else if (Object.keys(installed).length > 0) incubatorStatus.textContent = "已组装";
+        else incubatorStatus.textContent = "待机";
+      }
+
+      function updateUI() {
+        var temp = getActualTemp();
+        var humid = getActualHumid();
+        document.getElementById("temp-label").textContent = tempSlider.value + "°C";
+        document.getElementById("humid-label").textContent = humidSlider.value + "%";
+        document.getElementById("actual-temp").textContent = temp.toFixed(1) + "°C";
+        document.getElementById("actual-humid").textContent = Math.round(humid) + "%";
+        updateIncubatorVisual(temp, humid);
+
+        if (isRunning || isPaused) {
+          recordEnvironmentForDay(currentDay, temp, humid);
+        }
+
+        var score = calcSuccessRate(temp, humid);
+        document.getElementById("success-fill").style.width = score.total + "%";
+        document.getElementById("success-pct").textContent = score.total + "%";
+        document.getElementById("success-pct").style.color =
+          score.total >= 70 ? "var(--success)" : score.total >= 40 ? "var(--warn)" : "var(--danger)";
+        document.getElementById("score-comp").textContent = score.comp;
+        document.getElementById("score-temp").textContent = score.temp;
+        document.getElementById("score-humid").textContent = score.humid;
+      }
+
+      function drawChart() {
+        var w = chartCanvas.width;
+        var h = chartCanvas.height;
+        var padL = 36;
+        var padR = 36;
+        var padT = 14;
+        var padB = 28;
+        var plotW = w - padL - padR;
+        var plotH = h - padT - padB;
+        var tempMin = 20;
+        var tempMax = 45;
+        var humidMin = 45;
+        var humidMax = 85;
+        chartData.temp.forEach(function (t) {
+          if (t > tempMax) tempMax = Math.ceil(t / 5) * 5;
+        });
+        chartData.humid.forEach(function (h) {
+          if (h > humidMax) humidMax = Math.min(95, Math.ceil(h / 5) * 5);
+        });
+        var dayMin = 1;
+        var dayMax = TOTAL_DAYS;
+
+        chartCtx.clearRect(0, 0, w, h);
+
+        function xForDay(day) {
+          return padL + ((day - dayMin) / (dayMax - dayMin)) * plotW;
+        }
+
+        function yForTemp(v) {
+          return padT + plotH - ((v - tempMin) / (tempMax - tempMin)) * plotH;
+        }
+
+        function yForHumid(v) {
+          return padT + plotH - ((v - humidMin) / (humidMax - humidMin)) * plotH;
+        }
+
+        chartCtx.strokeStyle = "rgba(125, 211, 252, 0.35)";
+        chartCtx.lineWidth = 1;
+        chartCtx.beginPath();
+        chartCtx.moveTo(padL, padT);
+        chartCtx.lineTo(padL, padT + plotH);
+        chartCtx.lineTo(padL + plotW, padT + plotH);
+        chartCtx.lineTo(padL + plotW, padT);
+        chartCtx.stroke();
+
+        chartCtx.fillStyle = "#94b8d8";
+        chartCtx.font = "9px -apple-system, PingFang SC, Microsoft YaHei, sans-serif";
+        chartCtx.textAlign = "right";
+        chartCtx.textBaseline = "middle";
+        var tempTicks = [20, 30, 40];
+        if (tempMax > 45) tempTicks.push(tempMax);
+        tempTicks.forEach(function (t) {
+          var y = yForTemp(t);
+          chartCtx.fillText(t + "°C", padL - 4, y);
+          chartCtx.strokeStyle = "rgba(148, 184, 216, 0.12)";
+          chartCtx.beginPath();
+          chartCtx.moveTo(padL, y);
+          chartCtx.lineTo(padL + plotW, y);
+          chartCtx.stroke();
+        });
+
+        chartCtx.textAlign = "left";
+        var humidTicks = [50, 60, 70, 80];
+        if (humidMax > 85) humidTicks.push(humidMax);
+        humidTicks.forEach(function (hv) {
+          var y = yForHumid(hv);
+          chartCtx.fillText(hv + "%", padL + plotW + 4, y);
+        });
+
+        chartCtx.textAlign = "center";
+        chartCtx.textBaseline = "top";
+        var dayTicks = [1, 7, 14, 21];
+        dayTicks.forEach(function (d) {
+          var x = xForDay(d);
+          chartCtx.fillText("第" + d + "天", x, padT + plotH + 4);
+          if (d > dayMin && d < dayMax) {
+            chartCtx.strokeStyle = "rgba(148, 184, 216, 0.1)";
+            chartCtx.beginPath();
+            chartCtx.moveTo(x, padT);
+            chartCtx.lineTo(x, padT + plotH);
+            chartCtx.stroke();
+          }
+        });
+
+        chartCtx.font = "8px -apple-system, PingFang SC, Microsoft YaHei, sans-serif";
+        chartCtx.fillStyle = "#fca5a5";
+        chartCtx.textAlign = "left";
+        chartCtx.textBaseline = "bottom";
+        chartCtx.fillText("● 温度", padL, padT - 2);
+        chartCtx.fillStyle = "#6ee7b7";
+        chartCtx.fillText("● 湿度", padL + 42, padT - 2);
+
+        var days = chartData.days;
+        var temps = chartData.temp;
+        var hums = chartData.humid;
+        if (!days.length) return;
+
+        function drawSeries(values, yFn, color) {
+          chartCtx.strokeStyle = color;
+          chartCtx.lineWidth = 2;
+          chartCtx.beginPath();
+          values.forEach(function (v, i) {
+            var x = xForDay(days[i]);
+            var y = yFn(v);
+            if (i === 0) chartCtx.moveTo(x, y);
+            else chartCtx.lineTo(x, y);
+          });
+          chartCtx.stroke();
+          chartCtx.fillStyle = color;
+          values.forEach(function (v, i) {
+            var x = xForDay(days[i]);
+            var y = yFn(v);
+            chartCtx.beginPath();
+            chartCtx.arc(x, y, 2.5, 0, Math.PI * 2);
+            chartCtx.fill();
+          });
+        }
+
+        if (temps.length === 1) {
+          chartCtx.fillStyle = "#fca5a5";
+          chartCtx.beginPath();
+          chartCtx.arc(xForDay(days[0]), yForTemp(temps[0]), 3, 0, Math.PI * 2);
+          chartCtx.fill();
+          chartCtx.fillStyle = "#6ee7b7";
+          chartCtx.beginPath();
+          chartCtx.arc(xForDay(days[0]), yForHumid(hums[0]), 3, 0, Math.PI * 2);
+          chartCtx.fill();
+          return;
+        }
+
+        if (temps.length >= 2) {
+          drawSeries(temps, yForTemp, "#fca5a5");
+          drawSeries(hums, yForHumid, "#6ee7b7");
+        }
+      }
+
+      function updateEmbryo(day) {
+        var d = Math.max(1, Math.min(TOTAL_DAYS, day));
+        var src = EMBRYO_IMG_BASE + d + ".png";
+        var label = "第 " + d + " 天：" + (EMBRYO_DAY_TEXT[d] || "");
+
+        updateMiniEggImages(d);
+
+        embryoImg.classList.add("is-fading");
+        embryoImg.onload = function () {
+          embryoImg.classList.remove("is-fading");
+          embryoImg.onload = null;
+        };
+        embryoImg.src = src;
+        embryoImg.alt = label;
+        document.getElementById("embryo-desc").textContent = label;
+        document.getElementById("stage-day").innerHTML =
+          "第 <strong>" + d + "</strong> <span>天 / 共 " + TOTAL_DAYS + " 天</span>";
+        var pct = Math.round(((d - 1) / TOTAL_DAYS) * 100);
+        document.getElementById("progress-fill").style.width = pct + "%";
+        document.getElementById("progress-pct").textContent = pct + "%";
+      }
+
+      function renderInstalled() {
+        dropZone.querySelectorAll(".installed-chip").forEach(function (c) { c.remove(); });
+        var names = [];
+        Object.keys(installed).forEach(function (id) {
+          var item = installed[id];
+          names.push(item.name);
+          var chip = document.createElement("div");
+          chip.className = "installed-chip";
+          chip.dataset.id = id;
+          chip.innerHTML = "<span>" + item.name + "</span><button type=\"button\" aria-label=\"移除\">×</button>";
+          chip.querySelector("button").addEventListener("click", function () {
+            if (isRunning || isPaused) return;
+            delete installed[id];
+            var src = componentList.querySelector("[data-id=\"" + id + "\"]");
+            if (src) src.classList.remove("is-installed");
+            renderInstalled();
+            updateSelectedList();
+            updateUI();
+          });
+          dropZone.appendChild(chip);
+        });
+        dropZone.classList.toggle("has-items", names.length > 0);
+        updateSelectedList();
+      }
+
+      function updateSelectedList() {
+        var keys = Object.keys(installed);
+        if (keys.length === 0) {
+          selectedEmpty.hidden = false;
+          selectedUl.hidden = true;
+          return;
+        }
+        selectedEmpty.hidden = true;
+        selectedUl.hidden = false;
+        selectedUl.innerHTML = keys.map(function (k) {
+          return "<li class=\"has-item\">" + installed[k].name + "</li>";
+        }).join("");
+      }
+
+      function installComponent(id, name) {
+        if (installed[id] || isRunning || isPaused) return;
+        installed[id] = { name: name };
+        var src = componentList.querySelector("[data-id=\"" + id + "\"]");
+        if (src) src.classList.add("is-installed");
+        renderInstalled();
+        updateUI();
+      }
+
+      componentList.querySelectorAll(".component-item").forEach(function (el) {
+        el.addEventListener("dragstart", function (e) {
+          e.dataTransfer.setData("text/plain", el.dataset.id);
+          e.dataTransfer.setData("application/name", el.dataset.name);
+        });
+        el.addEventListener("click", function () {
+          installComponent(el.dataset.id, el.dataset.name);
+        });
+      });
+
+      dropZone.addEventListener("dragover", function (e) {
+        e.preventDefault();
+        dropZone.classList.add("is-dragover");
+      });
+      dropZone.addEventListener("dragleave", function () {
+        dropZone.classList.remove("is-dragover");
+      });
+      dropZone.addEventListener("drop", function (e) {
+        e.preventDefault();
+        dropZone.classList.remove("is-dragover");
+        var id = e.dataTransfer.getData("text/plain");
+        var name = e.dataTransfer.getData("application/name");
+        if (id) installComponent(id, name);
+      });
+
+      function updateStartButton() {
+        if (isRunning) {
+          btnStart.textContent = "暂停孵化";
+          btnStart.setAttribute("aria-label", "暂停孵化");
+        } else if (isPaused) {
+          btnStart.textContent = "继续孵化（第 " + currentDay + " 天）";
+          btnStart.setAttribute("aria-label", "继续孵化，当前第 " + currentDay + " 天");
+        } else {
+          btnStart.textContent = "开始孵化（100 枚鸡蛋）";
+          btnStart.setAttribute("aria-label", "开始孵化 100 枚鸡蛋");
+        }
+      }
+
+      function simulationTick() {
+        updateUI();
+        updateEmbryo(currentDay);
+        if (currentDay >= TOTAL_DAYS) {
+          clearInterval(simTimer);
+          simTimer = null;
+          finishHatch();
+          return;
+        }
+        currentDay++;
+      }
+
+      function beginInterval() {
+        clearInterval(simTimer);
+        simTimer = setInterval(simulationTick, 800);
+      }
+
+      function startSimulation() {
+        setSuccessMeterVisible(false);
+        isPaused = false;
+        isRunning = true;
+        currentDay = 1;
+        chartData = { days: [], temp: [], humid: [] };
+        tempHistory = [];
+        humidityHistory = [];
+        drawChart();
+        applySliderRanges();
+        tempSlider.disabled = true;
+        humidSlider.disabled = true;
+        document.getElementById("incubator-led").classList.add("is-on");
+        updateStartButton();
+        updateEmbryo(1);
+        updateUI();
+        beginInterval();
+      }
+
+      function pauseSimulation() {
+        if (!isRunning) return;
+        clearInterval(simTimer);
+        simTimer = null;
+        isRunning = false;
+        isPaused = true;
+        tempSlider.disabled = false;
+        humidSlider.disabled = false;
+        applySliderRanges();
+        document.getElementById("incubator-led").classList.remove("is-on");
+        updateStartButton();
+        updateUI();
+      }
+
+      function resumeSimulation() {
+        if (!isPaused || currentDay > TOTAL_DAYS) return;
+        isPaused = false;
+        isRunning = true;
+        applySliderRanges();
+        tempSlider.disabled = true;
+        humidSlider.disabled = true;
+        document.getElementById("incubator-led").classList.add("is-on");
+        updateStartButton();
+        beginInterval();
+        updateUI();
+      }
+
+      function handleStartButtonClick() {
+        if (isRunning) pauseSimulation();
+        else if (isPaused) resumeSimulation();
+        else startSimulation();
+      }
+
+      function finishHatch() {
+        clearInterval(simTimer);
+        simTimer = null;
+        isRunning = false;
+        isPaused = false;
+        tempSlider.disabled = false;
+        humidSlider.disabled = false;
+        document.getElementById("incubator-led").classList.remove("is-on");
+        updateStartButton();
+        applySliderRanges();
+
+        var temp = getActualTemp();
+        var humid = getActualHumid();
+        var successRate = calcSuccessRate(temp, humid).total;
+        var finalHatchedCount = Math.max(0, Math.min(EGG_COUNT, Math.floor((successRate / 100) * EGG_COUNT)));
+        var finalHatchRate = Math.round((finalHatchedCount / EGG_COUNT) * 100);
+
+        var avgT = tempHistory.length
+          ? tempHistory.reduce(function (s, t) { return s + t; }, 0) / tempHistory.length
+          : parseFloat(tempSlider.value);
+        var avgH = humidityHistory.length
+          ? Math.round(humidityHistory.reduce(function (s, h) { return s + h; }, 0) / humidityHistory.length)
+          : parseInt(humidSlider.value, 10);
+
+        var modal = document.getElementById("modal-success");
+        var resultTitle = modal.querySelector("h2");
+        var resultSubtitle = modal.querySelector(".modal--success > p");
+        var resultMessage = document.getElementById("result-message");
+        var feedback = "";
+
+        if (finalHatchRate >= 70) {
+          resultTitle.textContent = "孵化成功！";
+          resultSubtitle.textContent = "恭喜你成功孵化出了健康的小鸡！";
+          feedback = finalHatchRate >= 80
+            ? "太棒了！你的孵化技巧堪称专业水平！通过精确控制温度和湿度，你为小鸡创造了近乎完美的孵化环境。"
+            : "你的孵化技巧非常棒！通过精确控制温度和湿度，你为小鸡创造了良好的孵化环境。";
+        } else if (finalHatchRate >= 50) {
+          resultTitle.textContent = "孵化完成！";
+          resultSubtitle.textContent = "你完成了孵化过程！";
+          feedback = finalHatchRate >= 60
+            ? "不错的尝试！你的孵化技巧还有提升空间。请确保温度、湿度控制在合适范围。"
+            : "还不错！但你的孵化技巧还有很大提升空间。";
+        } else {
+          resultTitle.textContent = "孵化结束";
+          resultSubtitle.textContent = "孵化率较低，请尝试改进你的孵化条件。";
+          feedback = finalHatchRate > 0
+            ? "孵化率较低。请确保温度、湿度控制在合适范围。"
+            : "很遗憾，没有小鸡成功孵化。请确保温度、湿度控制在合适范围。";
+        }
+
+        document.getElementById("result-count").textContent = finalHatchedCount;
+        document.getElementById("result-rate").textContent = finalHatchRate + "%";
+        resultMessage.textContent = feedback;
+
+        addRecord(finalHatchedCount, finalHatchRate, avgT, avgH);
+        setSuccessMeterVisible(true);
+        updateUI();
+        document.getElementById("modal-success").classList.add("is-open");
+      }
+
+      function addRecord(hatched, rate, avgT, avgH) {
+        var compNames = Object.keys(installed).map(function (k) { return installed[k].name; }).join("、");
+        var now = new Date();
+        var timeStr = now.getFullYear() + "-" +
+          String(now.getMonth() + 1).padStart(2, "0") + "-" +
+          String(now.getDate()).padStart(2, "0") + " " +
+          String(now.getHours()).padStart(2, "0") + ":" +
+          String(now.getMinutes()).padStart(2, "0");
+
+        var empty = recordsBody.querySelector(".empty-row");
+        if (empty) empty.remove();
+
+        var tr = document.createElement("tr");
+        tr.innerHTML =
+          "<td>" + timeStr + "</td>" +
+          "<td>" + (compNames || "—") + "</td>" +
+          "<td>" + avgT.toFixed(1) + "°C</td>" +
+          "<td>" + Math.round(avgH) + "%</td>" +
+          "<td>" + hatched + " 只</td>" +
+          "<td>" + rate + "%</td>";
+        recordsBody.insertBefore(tr, recordsBody.firstChild);
+        saveRecords();
+      }
+
+      function saveRecords() {
+        var rows = [];
+        recordsBody.querySelectorAll("tr:not(.empty-row)").forEach(function (tr) {
+          var cells = tr.querySelectorAll("td");
+          rows.push(Array.prototype.map.call(cells, function (c) { return c.textContent; }));
+        });
+        try {
+          localStorage.setItem("hanbao-egg-records", JSON.stringify(rows));
+        } catch (e) {}
+      }
+
+      function loadRecords() {
+        try {
+          var raw = localStorage.getItem("hanbao-egg-records");
+          if (!raw) return;
+          var rows = JSON.parse(raw);
+          if (!rows.length) return;
+          recordsBody.innerHTML = "";
+          rows.forEach(function (cells) {
+            var tr = document.createElement("tr");
+            tr.innerHTML = cells.map(function (c) { return "<td>" + c + "</td>"; }).join("");
+            recordsBody.appendChild(tr);
+          });
+        } catch (e) {}
+      }
+
+      function resetAll() {
+        if (isRunning || isPaused) {
+          clearInterval(simTimer);
+          simTimer = null;
+          isRunning = false;
+          isPaused = false;
+        }
+        setSuccessMeterVisible(false);
+        installed = {};
+        currentDay = 1;
+        chartData = { days: [], temp: [], humid: [] };
+        tempHistory = [];
+        humidityHistory = [];
+        applySliderRanges();
+        componentList.querySelectorAll(".component-item").forEach(function (el) {
+          el.classList.remove("is-installed");
+        });
+        renderInstalled();
+        updateStartButton();
+        tempSlider.disabled = false;
+        humidSlider.disabled = false;
+        tempSlider.value = 37;
+        humidSlider.value = 55;
+        document.getElementById("incubator-led").classList.remove("is-on");
+        updateEmbryo(1);
+        document.getElementById("progress-fill").style.width = "0%";
+        document.getElementById("progress-pct").textContent = "0%";
+        drawChart();
+        updateUI();
+      }
+
+      btnStart.addEventListener("click", handleStartButtonClick);
+      updateStartButton();
+
+      tempSlider.addEventListener("input", updateUI);
+      humidSlider.addEventListener("input", updateUI);
+
+      document.getElementById("btn-help").addEventListener("click", function () {
+        document.getElementById("modal-help").classList.add("is-open");
+      });
+      document.getElementById("btn-help-close").addEventListener("click", function () {
+        document.getElementById("modal-help").classList.remove("is-open");
+      });
+      document.getElementById("btn-reset").addEventListener("click", resetAll);
+      function closeSuccessModal() {
+        document.getElementById("modal-success").classList.remove("is-open");
+      }
+
+      document.getElementById("btn-result-cancel").addEventListener("click", closeSuccessModal);
+
+      document.getElementById("btn-result-view").addEventListener("click", function () {
+        closeSuccessModal();
+        if (successMeter) {
+          successMeter.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+      });
+
+      document.getElementById("btn-restart").addEventListener("click", function () {
+        closeSuccessModal();
+        resetAll();
+      });
+      document.getElementById("btn-clear-records").addEventListener("click", function () {
+        if (!confirm("确定清除所有孵化记录？")) return;
+        recordsBody.innerHTML = "<tr class=\"empty-row\"><td colspan=\"6\">暂无孵化记录</td></tr>";
+        try { localStorage.removeItem("hanbao-egg-records"); } catch (e) {}
+      });
+
+      document.querySelectorAll(".modal-overlay").forEach(function (overlay) {
+        overlay.addEventListener("click", function (e) {
+          if (e.target === overlay) overlay.classList.remove("is-open");
+        });
+      });
+
+      initEggGrid();
+      loadRecords();
+      drawChart();
+      updateUI();
+      updateEmbryo(1);
+
+      if (!localStorage.getItem("hanbao-egg-help-seen")) {
+        document.getElementById("modal-help").classList.add("is-open");
+        localStorage.setItem("hanbao-egg-help-seen", "1");
+      }
+    })();
+  </script>
+</body>
+</html>

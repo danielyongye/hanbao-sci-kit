@@ -15,6 +15,7 @@
 | 工具 | 领域 | 说明 |
 |------|------|------|
 | [遗传性状转轮图](pages/trait-wheel/level-1.html) | 生命科学 | 「生物的遗传现象」单元用：多层同心圆组合耳垂、发际、舌形等性状，帮助学生理解性状组合与编号规律。共 6 个难度级别，由易到难逐级增加性状环。 |
+| [孵蛋互动模拟器](pages/egg-incubator/index.html) | 生命科学 | 组装孵蛋器、调节温湿度，模拟 21 天孵化过程，观察胚胎发育与孵化成功率。 |
 
 **遗传性状转轮图 · 各级别**
 
@@ -45,12 +46,15 @@ hanbao-sci-kit/
 ├── pages/
 │   ├── _template.html      # 新页面模板（简单页可复制使用）
 │   ├── example.html        # 示例页
-│   └── trait-wheel/        # 遗传性状转轮图（6 个级别）
-│       ├── level-1.html … level-6.html
+│   ├── trait-wheel/        # 遗传性状转轮图（6 个级别）
+│   │   ├── level-1.html … level-6.html
+│   └── egg-incubator/      # 孵蛋互动模拟器
+│       └── index.html
 └── assets/
     ├── css/main.css        # 公共样式（模板页引用）
     ├── js/
     └── images/
+        └── egg-embryo/     # 孵蛋模拟器 · 第 1–21 天胚胎示意图（day-1.png … day-21.png）
 ```
 
 首页和转轮图工具页样式写在各自 HTML 里；后续若多个页面共用样式，可逐步抽到 `assets/css/`。

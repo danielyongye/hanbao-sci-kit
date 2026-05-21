@@ -983,6 +983,15 @@
     .level-link:nth-child(5) .level-link-num { background: #7c3aed; }
     .level-link:nth-child(6) .level-link-num { background: #c026d3; }
 
+    .levels-grid--single {
+      grid-template-columns: minmax(200px, 300px);
+    }
+
+    .level-link--launch .level-link-num {
+      background: #d97706;
+      font-size: 11px;
+    }
+
     .level-link-title {
       font-size: 13px;
       font-weight: 700;
@@ -1114,7 +1123,7 @@
         <span class="brand-sub">Science Toolkit for Primary</span>
       </span>
     </a>
-    <p class="header-meta header-status">已上线 <strong>1</strong> 个工具 · 筹备中 <strong>3</strong></p>
+    <p class="header-meta header-status">已上线 <strong>2</strong> 个工具 · 筹备中 <strong>3</strong></p>
   </header>
 
   <section class="hero">
@@ -1159,8 +1168,8 @@
     <aside class="sidebar" aria-label="学科分类导航">
       <p class="sidebar-title">学科领域</p>
       <ul class="cat-nav" id="cat-nav">
-        <li><a href="#catalog" class="is-active" data-filter="all"><span class="cat-dot cat-dot--all"></span>全部工具<span class="cat-badge">4</span></a></li>
-        <li><a href="#life" data-filter="life"><span class="cat-dot cat-dot--life"></span>生命科学<span class="cat-badge">1</span></a></li>
+        <li><a href="#catalog" class="is-active" data-filter="all"><span class="cat-dot cat-dot--all"></span>全部工具<span class="cat-badge">5</span></a></li>
+        <li><a href="#life" data-filter="life"><span class="cat-dot cat-dot--life"></span>生命科学<span class="cat-badge">2</span></a></li>
         <li><a href="#matter" data-filter="matter"><span class="cat-dot cat-dot--matter"></span>物质科学<span class="cat-badge">筹备</span></a></li>
         <li><a href="#earth" data-filter="earth"><span class="cat-dot cat-dot--earth"></span>地球与宇宙<span class="cat-badge">筹备</span></a></li>
         <li><a href="#tech" data-filter="tech"><span class="cat-dot cat-dot--tech"></span>技术与工程<span class="cat-badge">筹备</span></a></li>
@@ -1174,7 +1183,7 @@
     <main class="catalog" id="catalog">
       <div class="catalog-head">
         <h2>工具目录</h2>
-        <span class="catalog-count" id="catalog-count">共 4 项（1 项可用）</span>
+        <span class="catalog-count" id="catalog-count">共 5 项（2 项可用）</span>
       </div>
 
       <!-- 生命科学 -->
@@ -1254,6 +1263,49 @@
                 </a>
               </nav>
               <p class="tool-hint">工具页内可修改弧上文字与配色，点击「下载图片」保存用于课件或打印。</p>
+            </div>
+          </details>
+        </article>
+
+        <article class="tool-card">
+          <div class="tool-card-head">
+            <div class="tool-icon tool-icon--life" aria-hidden="true">
+              <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <ellipse cx="12" cy="14" rx="7" ry="9"/>
+                <path d="M12 5v3M9 8c0-2 1.5-3 3-3s3 1 3 3"/>
+              </svg>
+            </div>
+            <div class="tool-info">
+              <h3>孵蛋互动模拟器</h3>
+              <p>用于「动物的卵」等生命科学单元：在浏览器中组装孵蛋器、调节温湿度，模拟 21 天孵化全过程，观察蛋内胚胎发育并查看孵化成功率。</p>
+              <div class="tool-tags">
+                <span class="tool-tag">动物孵化</span>
+                <span class="tool-tag">互动模拟</span>
+                <span class="tool-tag">三四年级</span>
+                <span class="tool-tag">本机保存记录</span>
+              </div>
+            </div>
+            <span class="status-badge status-badge--live">已上线</span>
+          </div>
+
+          <details class="tool-expand" open>
+            <summary>使用说明与入口</summary>
+            <div class="levels-wrap">
+              <p class="levels-intro">
+                拖拽或点击安装加热、翻蛋、温湿度计等组件（可选，装得越多「组件」得分越高）；
+                将温度调至约 <strong>37.5°C</strong>、湿度约 <strong>55%–65%</strong> 后点击「开始孵化」，
+                可逐日观察 100 枚蛋的胚胎变化、环境曲线与最终孵化结果。数据保存在本机浏览器，不上传服务器。
+              </p>
+              <nav class="levels-grid levels-grid--single" aria-label="孵蛋互动模拟器入口">
+                <a class="level-link level-link--launch" href="pages/egg-incubator/index.html">
+                  <div class="level-link-top">
+                    <span class="level-link-num" aria-hidden="true">▶</span>
+                    <span class="level-link-title">进入模拟器</span>
+                  </div>
+                  <p class="level-link-desc">拖拽组装 · 温湿度控制 · 21 天孵化</p>
+                </a>
+              </nav>
+              <p class="tool-hint">建议在电脑端全屏使用；首次打开会显示操作指南，可随时从页内帮助再次查看。</p>
             </div>
           </details>
         </article>
@@ -1421,8 +1473,8 @@
       var countEl = document.getElementById("catalog-count");
 
       var countLabels = {
-        all: "共 4 项（1 项可用）",
-        life: "生命科学 · 1 项可用",
+        all: "共 5 项（2 项可用）",
+        life: "生命科学 · 2 项可用",
         matter: "物质科学 · 筹备中",
         earth: "地球与宇宙 · 筹备中",
         tech: "技术与工程 · 筹备中"
