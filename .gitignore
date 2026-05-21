@@ -17,3 +17,9 @@
 # Local env (if added later)
 .env
 .env.*
+
+# wrangler files
+.wrangler
+.dev.vars*
+!.dev.vars.example
+!.env.example
